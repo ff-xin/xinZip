@@ -1,0 +1,469 @@
+:root {
+    --bg: #eef2f4;
+    --panel: #f9fbfb;
+    --panel-strong: #ffffff;
+    --ink: #1b2328;
+    --muted: #66737c;
+    --line: #d9e0e3;
+    --accent: #0f8b8d;
+    --accent-dark: #0a6668;
+    --warn: #b45309;
+    --danger: #b42318;
+    --ok: #217a4a;
+    --shadow: 0 20px 60px rgba(37, 47, 54, 0.13);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+        linear-gradient(135deg, rgba(15, 139, 141, 0.08), transparent 38%),
+        linear-gradient(315deg, rgba(214, 89, 49, 0.08), transparent 34%),
+        var(--bg);
+    font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.app-shell {
+    min-height: 100vh;
+    padding: 28px;
+}
+
+.workspace {
+    width: min(980px, 100%);
+    margin: 0 auto;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+h1 {
+    font-size: 34px;
+    line-height: 1.1;
+}
+
+.status-pill {
+    min-width: 92px;
+    padding: 9px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.status-pill.ok {
+    color: var(--ok);
+    border-color: rgba(33, 122, 74, 0.28);
+    background: rgba(229, 247, 238, 0.92);
+}
+
+.status-pill.fail {
+    color: var(--danger);
+    border-color: rgba(180, 35, 24, 0.28);
+    background: rgba(255, 236, 232, 0.92);
+}
+
+.summary-panel,
+.parts-section,
+.progress-panel,
+.metric {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(249, 251, 251, 0.9);
+    box-shadow: var(--shadow);
+}
+
+.summary-panel {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr) 176px;
+    gap: 22px;
+    align-items: center;
+    padding: 26px;
+}
+
+.archive-mark {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    aspect-ratio: 1;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    color: var(--accent-dark);
+    background:
+        linear-gradient(90deg, transparent 0 44%, rgba(15, 139, 141, 0.15) 44% 56%, transparent 56%),
+        #ffffff;
+    font-weight: 900;
+}
+
+.archive-mark span {
+    display: inline-grid;
+    place-items: center;
+    width: 54px;
+    height: 36px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.label,
+.metric span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.file-copy h2 {
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+    font-size: 24px;
+    line-height: 1.25;
+}
+
+.path-text {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.summary-actions {
+    display: grid;
+    gap: 10px;
+    justify-items: stretch;
+}
+
+.summary-actions .status-pill {
+    width: 100%;
+}
+
+.summary-actions .primary-button {
+    width: 100%;
+}
+
+.summary-actions p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.progress-panel {
+    margin-top: 14px;
+    padding: 16px 18px;
+}
+
+.progress-panel[hidden] {
+    display: none;
+}
+
+.progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.progress-track {
+    height: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #d8e2e5;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), #49a078);
+    transition: width 0.25s ease;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.metric {
+    padding: 18px;
+    box-shadow: none;
+}
+
+.metric strong {
+    display: block;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+    font-size: 20px;
+    line-height: 1.35;
+}
+
+.parts-section {
+    margin-top: 14px;
+    padding: 18px;
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.section-head h3 {
+    font-size: 16px;
+}
+
+.section-head span {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.parts-list {
+    display: grid;
+    gap: 8px;
+    max-height: 230px;
+    overflow: auto;
+}
+
+.part-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-strong);
+}
+
+.part-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
+}
+
+.part-size,
+.empty-text {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.primary-button,
+.ghost-button,
+.icon-button,
+.password-toggle {
+    border: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.primary-button {
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.primary-button:hover:not(:disabled),
+.ghost-button:hover,
+.icon-button:hover,
+.password-toggle:hover {
+    transform: translateY(-1px);
+}
+
+.primary-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.ghost-button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    background: rgba(21, 32, 36, 0.48);
+}
+
+.dialog-backdrop[hidden] {
+    display: none;
+}
+
+.dialog {
+    width: min(440px, 100%);
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: var(--shadow);
+}
+
+.dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.dialog-head p {
+    font-size: 20px;
+    font-weight: 900;
+}
+
+.dialog-hint {
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.icon-button {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #eef2f4;
+    color: var(--ink);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 46px 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    outline: none;
+}
+
+.password-field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(15, 139, 141, 0.16);
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    transform: translateY(-50%);
+}
+
+.password-toggle:hover {
+    transform: translateY(-50%);
+}
+
+.password-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.password-toggle .password-icon-show {
+    display: none;
+}
+
+.password-toggle.is-visible .password-icon-show {
+    display: block;
+}
+
+.password-toggle.is-visible .password-icon-hide {
+    display: none;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.result-dialog {
+    width: min(460px, 100%);
+}
+
+.result-path {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(238, 242, 244, 0.72);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+    .app-shell {
+        padding: 18px;
+    }
+
+    .summary-panel,
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .archive-mark {
+        width: 82px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .file-copy h2 {
+        font-size: 20px;
+    }
+
+    .primary-button {
+        width: 100%;
+    }
+}

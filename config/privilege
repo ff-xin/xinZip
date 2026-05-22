@@ -1,0 +1,7 @@
+{
+    "defaults": {
+        "run-as": "package"
+    },
+    "username": "xin_zip",
+    "groupname": "xin_zip"
+}

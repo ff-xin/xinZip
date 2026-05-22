@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分卷解压</title>
+    <link rel="stylesheet" href="./index.cgi/css/style.css">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="workspace">
+            <section class="summary-panel">
+                <div class="archive-mark" aria-hidden="true">
+                    <span>001</span>
+                </div>
+                <div class="file-copy">
+                    <p class="label">当前分卷</p>
+                    <h2 id="fileName">等待 fnOS 传入文件路径</h2>
+                    <p id="filePath" class="path-text">请从文件管理器右键 .001 文件打开本应用。</p>
+                </div>
+                <div class="summary-actions">
+                    <div class="status-pill" id="toolStatus">检测中</div>
+                    <button id="extractBtn" class="primary-button" type="button" disabled>解压缩</button>
+                    <p id="actionHint">正在检测文件与解压工具...</p>
+                </div>
+            </section>
+
+            <section class="progress-panel" id="progressPanel" hidden>
+                <div class="progress-meta">
+                    <span id="jobState">未开始</span>
+                    <strong id="progressText">0%</strong>
+                </div>
+                <div class="progress-track" aria-label="解压进度">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </section>
+
+            <section class="info-grid">
+                <div class="metric">
+                    <span>分卷数量</span>
+                    <strong id="partCount">-</strong>
+                </div>
+                <div class="metric wide">
+                    <span>输出目录</span>
+                    <strong id="outputDir">-</strong>
+                </div>
+            </section>
+
+            <section class="parts-section">
+                <div class="section-head">
+                    <h3>已识别分卷</h3>
+                    <button id="refreshBtn" class="ghost-button" type="button">刷新</button>
+                </div>
+                <div id="partsList" class="parts-list">
+                    <p class="empty-text">暂无分卷信息</p>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <div id="passwordDialog" class="dialog-backdrop" hidden>
+        <form class="dialog" id="passwordForm">
+            <div class="dialog-head">
+                <p>解压密码</p>
+                <button type="button" class="icon-button" id="closeDialogBtn" aria-label="关闭">×</button>
+            </div>
+            <p class="dialog-hint">压缩包需要密码，请输入后继续解压。</p>
+            <div class="password-field">
+                <input id="passwordInput" name="password" type="password" autocomplete="current-password" placeholder="请输入解压密码">
+                <button type="button" class="password-toggle" id="passwordToggleBtn" aria-label="显示密码" title="显示密码">
+                    <svg class="password-icon password-icon-show" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg class="password-icon password-icon-hide" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M4 4l16 16"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" class="ghost-button" id="closePasswordBtn">取消</button>
+                <button type="submit" class="primary-button">开始解压</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="resultDialog" class="dialog-backdrop" hidden>
+        <div class="dialog result-dialog" role="dialog" aria-modal="true" aria-labelledby="resultDialogTitle">
+            <div class="dialog-head">
+                <p id="resultDialogTitle">解压完成</p>
+                <button type="button" class="icon-button" id="closeResultDialogBtn" aria-label="关闭">×</button>
+            </div>
+            <p class="dialog-hint">文件已经成功解压到以下目录。</p>
+            <div class="result-path" id="resultOutputDir">-</div>
+            <div class="dialog-actions">
+                <button type="button" class="primary-button" id="confirmResultDialogBtn">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./index.cgi/js/main.js"></script>
+</body>
+</html>

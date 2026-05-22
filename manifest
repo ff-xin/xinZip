@@ -1,0 +1,11 @@
+appname               = xinZip
+version               = 1.0.0
+display_name          = 分卷解压
+desc                  = `从文件管理器右键打开 .001 分卷文件，并使用内置 7z 快速解压。`
+arch                  = x86_64
+source                = thirdparty
+maintainer            = xinzi
+distributor           = xinzi
+desktop_uidir         = ui
+desktop_applaunchname = xinZip.Application
+install_dep_apps      = nodejs_v22

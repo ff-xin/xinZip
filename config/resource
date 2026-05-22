@@ -1,0 +1,18 @@
+{
+    "data-share":
+    {
+        "shares":
+        [
+            {
+                "name": "/vol1/1000",
+                "permission":
+                {
+                    "rw":
+                    [
+                        "xinZip"
+                    ]
+                }
+            }
+        ]
+    }
+}
