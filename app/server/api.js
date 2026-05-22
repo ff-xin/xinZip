@@ -10,6 +10,12 @@ const { spawn, spawnSync } = require("child_process");
 const APP_NAME = "xinZip";
 const JSON_TYPE = "application/json; charset=utf-8";
 const SEVENZIP_COMMANDS = ["7z", "7zz", "7za", "7zr"];
+const COMMON_ARCHIVE_EXTENSIONS = /\.(7z|zip|tar|gz|bz2|xz)$/i;
+const RAR_VOLUME_PATTERN = /^(.*)\.part(\d+)\.rar$/i;
+const ZIP_DOT_VOLUME_PATTERN = /^(.*)\.zip\.(\d{3,})$/i;
+const ZIP_VOLUME_PATTERN = /^(.*)\.zip$/i;
+const ZIP_NEXT_VOLUME_PATTERN = /^(.*)\.z(\d{2,})$/i;
+const SPLIT_VOLUME_PATTERN = /^(.*)\.001$/i;
 
 const BUNDLED_SEVENZIP_BY_ARCH = {
   x64: path.join(__dirname, "..", "vendor", "7zip", "linux-x64", "7zz"),
@@ -132,6 +138,128 @@ function isExecutableFile(filePath) {
   }
 }
 
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function parseArchiveSelection(filePath) {
+  const basename = path.basename(filePath);
+  const rarMatch = basename.match(RAR_VOLUME_PATTERN);
+  if (rarMatch) {
+    const partNumber = Number(rarMatch[2]);
+    if (!Number.isFinite(partNumber) || partNumber < 1) {
+      return null;
+    }
+
+    return {
+      kind: "rar",
+      basename,
+      seriesStem: rarMatch[1],
+      outputStem: rarMatch[1],
+      partNumber,
+    };
+  }
+
+  const zipDotMatch = basename.match(ZIP_DOT_VOLUME_PATTERN);
+  if (zipDotMatch) {
+    const partNumber = Number(zipDotMatch[2]);
+    if (!Number.isFinite(partNumber) || partNumber < 1) {
+      return null;
+    }
+
+    return {
+      kind: "zip",
+      volumeStyle: "zip-dot",
+      basename,
+      seriesStem: `${zipDotMatch[1]}.zip`,
+      outputStem: zipDotMatch[1],
+      partNumber,
+    };
+  }
+
+  const zipMatch = basename.match(ZIP_VOLUME_PATTERN);
+  if (zipMatch) {
+    return {
+      kind: "zip",
+      volumeStyle: "zip",
+      basename,
+      seriesStem: zipMatch[1],
+      outputStem: zipMatch[1],
+      partNumber: 1,
+    };
+  }
+
+  const zipNextMatch = basename.match(ZIP_NEXT_VOLUME_PATTERN);
+  if (zipNextMatch) {
+    const nextPartNumber = Number(zipNextMatch[2]);
+    if (!Number.isFinite(nextPartNumber) || nextPartNumber < 1) {
+      return null;
+    }
+
+    return {
+      kind: "zip",
+      volumeStyle: "zip",
+      basename,
+      seriesStem: zipNextMatch[1],
+      outputStem: zipNextMatch[1],
+      partNumber: nextPartNumber + 1,
+    };
+  }
+
+  const splitMatch = basename.match(SPLIT_VOLUME_PATTERN);
+  if (splitMatch) {
+    const seriesStem = splitMatch[1];
+    return {
+      kind: "split",
+      volumeStyle: "split",
+      basename,
+      seriesStem,
+      outputStem: seriesStem.replace(COMMON_ARCHIVE_EXTENSIONS, ""),
+      partNumber: 1,
+    };
+  }
+
+  return null;
+}
+
+function getPartNumber(fileName, kind) {
+  if (kind === "rar") {
+    const match = fileName.match(/\.part(\d+)\.rar$/i);
+    return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+  }
+
+  if (kind === "zip") {
+    const zipDotMatch = fileName.match(/\.zip\.(\d{3,})$/i);
+    if (zipDotMatch) {
+      return Number(zipDotMatch[1]);
+    }
+
+    if (/\.zip$/i.test(fileName)) {
+      return 1;
+    }
+
+    const nextMatch = fileName.match(/\.z(\d{2,})$/i);
+    return nextMatch ? Number(nextMatch[1]) + 1 : Number.MAX_SAFE_INTEGER;
+  }
+
+  const match = fileName.match(/\.([0-9]{3,})$/i);
+  return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+}
+
+function getFirstVolumeMessage(selection) {
+  if (selection.kind === "rar") {
+    return "请选择 RAR 第一卷 .part1.rar 文件开始解压";
+  }
+
+  if (selection.kind === "zip") {
+    return selection.volumeStyle === "zip-dot"
+      ? "请选择 ZIP 第一卷 .zip.001 文件开始解压"
+      : "请选择 ZIP 第一卷 .zip 文件开始解压";
+  }
+
+  return "请选择第一卷 .001 文件开始解压";
+}
+
 function assertSafeAbsolutePath(filePath) {
   if (!filePath || typeof filePath !== "string") {
     throw new Error("缺少文件路径参数");
@@ -142,8 +270,13 @@ function assertSafeAbsolutePath(filePath) {
   }
 
   const normalized = path.normalize(filePath);
-  if (!normalized.endsWith(".001")) {
-    throw new Error("当前版本仅支持右键选择 .001 分卷文件");
+  const selection = parseArchiveSelection(normalized);
+  if (!selection) {
+    throw new Error("当前版本仅支持右键选择 .001、.zip 或 .part1.rar 分卷首卷文件");
+  }
+
+  if (selection.partNumber !== 1) {
+    throw new Error(getFirstVolumeMessage(selection));
   }
 
   if (!isReadableFile(normalized)) {
@@ -179,25 +312,40 @@ function findSevenZip() {
 }
 
 function listParts(filePath) {
+  const selection = parseArchiveSelection(filePath);
+  if (!selection) {
+    return [];
+  }
+
   const dir = path.dirname(filePath);
-  const basename = path.basename(filePath);
-  const escaped = basename
-    .replace(/\.001$/i, "")
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const partPattern = new RegExp(`^${escaped}\\.\\d{3,}$`, "i");
+  const escapedStem = escapeRegExp(selection.seriesStem);
+  const partPattern = selection.kind === "rar"
+    ? new RegExp(`^${escapedStem}\\.part\\d+\\.rar$`, "i")
+    : selection.kind === "zip"
+      ? selection.volumeStyle === "zip-dot"
+        ? new RegExp(`^${escapedStem}\\.\\d{3,}$`, "i")
+        : new RegExp(`^${escapedStem}(?:\\.zip|\\.z\\d{2,})$`, "i")
+      : new RegExp(`^${escapedStem}\\.\\d{3,}$`, "i");
 
   return fs
     .readdirSync(dir)
     .filter((name) => partPattern.test(name))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .sort((a, b) => {
+      const diff = getPartNumber(a, selection.kind) - getPartNumber(b, selection.kind);
+      return diff !== 0 ? diff : a.localeCompare(b, undefined, { numeric: true });
+    })
     .map((name) => path.join(dir, name));
 }
 
 function deriveOutputDir(filePath) {
   const dir = path.dirname(filePath);
-  const basename = path.basename(filePath)
-    .replace(/\.001$/i, "")
-    .replace(/\.(7z|zip|rar|tar|gz|bz2|xz)$/i, "");
+  const selection = parseArchiveSelection(filePath);
+  const basename = selection
+    ? selection.outputStem
+    : path.basename(filePath)
+      .replace(/\.zip\.(\d{3,})$/i, "")
+      .replace(/\.001$/i, "")
+      .replace(/\.(7z|zip|rar|tar|gz|bz2|xz)$/i, "");
   const safeBase = basename.replace(/[<>:"/\\|?*\x00-\x1F]/g, "_");
   let outputDir = path.join(dir, safeBase);
   let index = 2;
@@ -259,7 +407,7 @@ function getInfo(query) {
 function createJob(filePath, password, preferredOutputDir) {
   const sevenZip = findSevenZip();
   if (!sevenZip) {
-    throw new Error("未找到内置或系统 7z/7zz/7za/7zr 命令，无法解压 7z 分卷压缩包");
+    throw new Error("未找到内置或系统 7z/7zz/7za/7zr 命令，无法解压分卷压缩包");
   }
 
   const parts = listParts(filePath);
@@ -268,7 +416,7 @@ function createJob(filePath, password, preferredOutputDir) {
   }
 
   if (path.normalize(parts[0]) !== filePath) {
-    throw new Error("请选择第一卷 .001 文件开始解压");
+    throw new Error(getFirstVolumeMessage(parseArchiveSelection(filePath)));
   }
 
   const outputDir = preferredOutputDir

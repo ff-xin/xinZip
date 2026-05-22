@@ -1,7 +1,7 @@
 appname               = xinZip
 version               = 1.0.0
 display_name          = 分卷解压
-desc                  = `从文件管理器右键打开 .001 分卷文件，并使用内置 7z 快速解压。`
+desc                  = `<div><strong>分卷解压</strong><br/>专为 fnOS 文件管理器右键场景设计，帮助你快速打开并解压常见分卷压缩包。<br/><br/><strong>使用方式</strong><br/>在文件管理器中右键选择支持的分卷首卷文件，选择打开方式，打开本应用后即可一键解压。<br/><br/><strong>支持格式</strong><br/>• 7Z 分卷：<code>.001</code><br/>• ZIP 分卷：<code>.zip</code> + <code>.z01</code>、<code>.z02</code><br/>• ZIP 另一种分卷：<code>.zip.001</code>、<code>.zip.002</code><br/>• RAR 分卷：<code>.part1.rar</code>、<code>.part2.rar</code><br/><br/><strong>核心能力</strong><br/>• 自动识别首卷并校验分卷顺序<br/>• 自动列出同目录下的全部分卷文件<br/>• 内置解压引擎，并支持系统工具回退<br/>• 支持输入密码的压缩包解压<br/>• 解压结果自动输出到同目录下的同名文件夹</div>`
 arch                  = x86_64
 source                = thirdparty
 maintainer            = xinzi

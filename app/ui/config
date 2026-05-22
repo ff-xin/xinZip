@@ -1,13 +1,13 @@
 {
     ".url": {
         "xinZip.Application": {
-            "title": "解压缩",
+            "title": "分卷解压",
             "icon": "images/icon_{0}.png",
             "type": "iframe",
             "protocol": "http",
             "url": "/cgi/ThirdParty/xinZip/index.cgi",
             "allUsers": true,
-            "fileTypes": ["001"],
+            "fileTypes": ["001", "rar", "zip"],
             "noDisplay": true
         }
     }

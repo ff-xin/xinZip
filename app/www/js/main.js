@@ -12,6 +12,7 @@
 
     const els = {
         toolStatus: $("toolStatus"),
+        archiveType: $("archiveType"),
         fileName: $("fileName"),
         filePath: $("filePath"),
         partCount: $("partCount"),
@@ -96,6 +97,23 @@
         return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
     }
 
+    function detectArchiveTypeLabel(filePath) {
+        const lowerPath = String(filePath || "").toLowerCase();
+        if (lowerPath.endsWith(".part1.rar")) {
+            return "RAR";
+        }
+
+        if (/\.zip(?:\.\d{3,})?$/.test(lowerPath) || /\.z\d{2,}$/.test(lowerPath)) {
+            return "ZIP";
+        }
+
+        if (lowerPath.endsWith(".001")) {
+            return "7Z";
+        }
+
+        return "VOL";
+    }
+
     function setStatus(kind, text) {
         els.toolStatus.className = `status-pill ${kind || ""}`.trim();
         els.toolStatus.textContent = text;
@@ -178,6 +196,7 @@
         state.info = data;
         state.passwordRetryPrompted = false;
         state.pendingOutputDir = "";
+        els.archiveType.textContent = detectArchiveTypeLabel(data.filePath);
         els.fileName.textContent = data.fileName;
         els.filePath.textContent = data.filePath;
         els.partCount.textContent = String(data.partCount);
@@ -202,9 +221,10 @@
 
         if (!state.filePath) {
             setStatus("fail", "无文件");
-            setAction(false, "请从 fnOS 文件管理器右键 .001 文件打开。");
+            setAction(false, "请从 fnOS 文件管理器右键 .001、.zip 或 .part1.rar 分卷首卷文件打开。");
+            els.archiveType.textContent = "VOL";
             els.fileName.textContent = "未接收到文件路径";
-            els.filePath.textContent = "当前入口只支持从文件管理器右键 .001 分卷文件打开。";
+            els.filePath.textContent = "当前入口只支持从文件管理器右键 .001、.zip 或 .part1.rar 分卷首卷文件打开。";
             els.partCount.textContent = "-";
             els.outputDir.textContent = "-";
             els.partsList.innerHTML = '<p class="empty-text">没有可处理的右键文件。</p>';
@@ -214,6 +234,7 @@
         try {
             setStatus("", "检测中");
             setAction(false, "正在检测文件与解压工具...");
+            els.archiveType.textContent = detectArchiveTypeLabel(state.filePath);
             els.fileName.textContent = "已接收到文件路径，正在检测";
             els.filePath.textContent = state.filePath;
             const data = await requestJson(apiUrl("info", { path: state.filePath }));
